@@ -194,6 +194,25 @@ pkg_windows()
     # Copy MSVC C++ redistributable files
     cp docs/vc_redist.txt         "${pkg_dir}/doc/vc_redist.txt"
     cp "$VC_REDIST_DIR"/*.dll     "${pkg_dir}/"
+
+    # The Windows CI steps after packaging unpack the external
+    # dependencies with unzip, which current GitHub Windows runners
+    # no longer provide. Provide a tiny Python-based unzip shim for
+    # the following steps when unzip is missing.
+    if [ -n "${GITHUB_PATH:-}" ] && ! command -v unzip >/dev/null 2>&1; then
+        mkdir -p .ci-bin
+        cat > .ci-bin/unzip <<'SHIM'
+#!/bin/sh
+# Minimal unzip replacement: unzip <archive> -d <directory>
+exec python -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[3])' "$@"
+SHIM
+        chmod +x .ci-bin/unzip
+        if command -v cygpath >/dev/null 2>&1; then
+            cygpath -w "$PWD/.ci-bin" >> "$GITHUB_PATH"
+        else
+            echo "$PWD/.ci-bin" >> "$GITHUB_PATH"
+        fi
+    fi
 }
 
 # Get GitHub CI environment variables if available. The CLI options
