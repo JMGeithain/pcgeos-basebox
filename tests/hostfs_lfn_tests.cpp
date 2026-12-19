@@ -227,7 +227,16 @@ TEST_F(HostLfnTest, OddHostNamesDontThrow)
 {
 	// Not valid UTF-8: the POSIX counterpart of a name Windows can't put
 	// into the ANSI code page. Listing must neither throw nor lose it.
-	std::ofstream(root_ / std::string("bad\xff" "name.txt")) << "x";
+	const fs::path oddFile = root_ / std::string("bad\xff" "name.txt");
+	std::ofstream file(oddFile);
+	if (!file.is_open()) {
+		GTEST_SKIP() << "Host filesystem does not support invalid UTF-8 filenames";
+	}
+	file << "x";
+	file.close();
+	if (!file) {
+		GTEST_SKIP() << "Host filesystem rejected an invalid UTF-8 filename";
+	}
 	std::vector<Entry> entries;
 	ASSERT_NO_THROW(entries = list());
 	bool seen = false;
