@@ -4,7 +4,9 @@ Source of truth: the names in pcgeos Include/char.def (0x80-0xFF). Each name
 is mapped to its Unicode code point here; the script fails if char.def has a
 name this mapping doesn't know, so the table can't silently drift.
 """
-import re, sys, unicodedata
+import re
+import sys
+import unicodedata
 
 NAME_TO_UNICODE = {
  'C_UA_DIERESIS':0xC4,'C_UA_RING':0xC5,'C_UC_CEDILLA':0xC7,'C_UE_ACUTE':0xC9,
@@ -42,7 +44,8 @@ NAME_TO_UNICODE = {
  'C_HUNGARUMLAUT':0x2DD,'C_OGONEK':0x2DB,'C_CARON':0x2C7,
 }
 
-src = open(sys.argv[1], encoding='latin-1').read()
+with open(sys.argv[1], encoding='latin-1') as source_file:
+    src = source_file.read()
 src = src.split('else', 1)[1]   # SBCS part only (after "if DBCS_PCGEOS")
 names = {}
 for m in re.finditer(r'^(C_\w+)\s+enum Chars,\s*0x([0-9a-fA-F]+)', src, re.M):
@@ -101,5 +104,6 @@ out.append('constexpr Composition GeosCompositions[] = {')
 for b, m, c in compose:
     out.append(f'\t{{0x{b:04X}, 0x{m:04X}, 0x{c:04X}}}, // {chr(c)}')
 out.append('};')
-open('geos_charset.inc', 'w').write('\n'.join(out) + '\n')
+with open('geos_charset.inc', 'w', encoding='utf-8') as output_file:
+    output_file.write('\n'.join(out) + '\n')
 print(f'{len(mapped)} mapped, {len(upper_pairs)} case pairs, {len(compose)} compositions')
