@@ -709,8 +709,23 @@ TEST_F(HostFsTest, HeadersAreReadOnceUntilFilesChange)
 
 TEST_F(HostFsTest, OddHostNamesDontThrow)
 {
-	write_text(root_ / std::string("odd\xfe" "name.txt"), "x");
-	fs::create_directories(root_ / std::string("odd\xfd" "dir"));
+	const fs::path oddFile = root_ / std::string("odd\xfe" "name.txt");
+	std::ofstream file(oddFile);
+	if (!file.is_open()) {
+		GTEST_SKIP() << "Host filesystem does not support invalid UTF-8 filenames";
+	}
+	file << "x";
+	file.close();
+	if (!file) {
+		GTEST_SKIP() << "Host filesystem rejected an invalid UTF-8 filename";
+	}
+
+	std::error_code ec;
+	fs::create_directories(root_ / std::string("odd\xfd" "dir"), ec);
+	if (ec) {
+		GTEST_SKIP() << "Host filesystem does not support invalid UTF-8 directory names: "
+		             << ec.message();
+	}
 	std::vector<Item> items;
 	ASSERT_NO_THROW(EXPECT_EQ(vol_->list(root_id_, items), OK));
 	int seen = 0;
