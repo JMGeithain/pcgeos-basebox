@@ -270,16 +270,14 @@ bool read_header(const fs::path& p, uint8_t (&h)[HeaderSize], uint16_t* geode_at
 	return true;
 }
 
-// std::chrono::clock_cast is missing in Apple's libc++. There, convert
-// via the offset between the two clocks (taken from now() of both, so it
-// is off by microseconds at most; DOS times have 2-second resolution).
-#if defined(_LIBCPP_VERSION)
+// Convert between file_clock and system_clock using their current offset.
+// This avoids std::chrono::clock_cast, which is not available in all C++20
+// standard-library implementations. The offset is measured from now() on
+// both clocks; its microsecond-scale jitter is below DOS's 2-second resolution.
 std::chrono::system_clock::time_point to_sys_time(const fs::file_time_type ft)
 {
 	const auto file_now = fs::file_time_type::clock::now();
 	const auto sys_now  = std::chrono::system_clock::now();
-	// Round to whole seconds so the offset's jitter can't move a time
-	// across a (2-second) DOS time step
 	return std::chrono::round<std::chrono::seconds>(ft - file_now + sys_now);
 }
 
@@ -290,17 +288,6 @@ fs::file_time_type from_sys_time(const std::chrono::system_clock::time_point tp)
 	return std::chrono::time_point_cast<fs::file_time_type::duration>(tp - sys_now +
 	                                                                  file_now);
 }
-#else
-std::chrono::system_clock::time_point to_sys_time(const fs::file_time_type ft)
-{
-	return std::chrono::clock_cast<std::chrono::system_clock>(ft);
-}
-
-fs::file_time_type from_sys_time(const std::chrono::system_clock::time_point tp)
-{
-	return std::chrono::clock_cast<fs::file_time_type::clock>(tp);
-}
-#endif
 
 void to_date_time(const fs::file_time_type ft, uint16_t& date, uint16_t& time)
 {
