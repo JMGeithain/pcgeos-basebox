@@ -14,6 +14,10 @@ target_sources(libdosboxcommon PRIVATE
 # already the case on main before the floppy chooser). Silence warnings
 # for that translation unit only, not for the GEOS host code itself.
 if(CMAKE_C_COMPILER_ID MATCHES "Clang")
-  set_source_files_properties(tlse.c PROPERTIES
-                              COMPILE_OPTIONS "-Wno-everything")
+  # TARGET_DIRECTORY is needed because libdosboxcommon is defined in
+  # the top-level CMakeLists.txt; a plain source property set here in
+  # src/geos would not apply to that target.
+  set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/tlse.c"
+                              TARGET_DIRECTORY libdosboxcommon
+                              PROPERTIES COMPILE_OPTIONS "-Wno-everything")
 endif()
