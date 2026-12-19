@@ -11,6 +11,7 @@
 #include "cpu/registers.h"
 #include "dos/dos.h" /* for Drives[] */
 #include "dos/drives.h"
+#include "gui/floppy_chooser.h"
 #include "gui/mapper.h"
 #include "hardware/memory.h"
 #include "utils/string_utils.h"
@@ -630,6 +631,9 @@ void BIOS_SetupDisks(void) {
 
 	MAPPER_AddHandler(swapInNextDisk, SDL_SCANCODE_F4, PRIMARY_MOD,
 	                  "swapimg", "Swap Image");
+	// Choosing a floppy image from the host belongs next to cycling
+	// through the mounted set, so both hotkeys are registered here.
+	FLOPPY_AddMapperHandlers();
 	killRead = false;
 	swapping_requested = false;
 }

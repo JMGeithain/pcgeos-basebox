@@ -14126,3 +14126,27 @@ msgctxt "HELP_UTIL_CATEGORY_UNKNOWN"
 msgid "Unknown Command"
 msgstr "Unbekannter Befehl"
 
+
+#: src/gui/floppy_chooser.cpp:164
+#, c-format, no-wrap
+msgctxt "FLOPPY_CHOOSE_TITLE"
+msgid "Insert floppy image into drive %c:"
+msgstr "Disketten-Image in Laufwerk %c: einlegen"
+
+#: src/gui/floppy_chooser.cpp:166
+#, c-format, no-wrap
+msgctxt "FLOPPY_IMAGE_FILES"
+msgid "Floppy disk images"
+msgstr "Disketten-Images"
+
+#: src/gui/floppy_chooser.cpp:167
+#, c-format, no-wrap
+msgctxt "FLOPPY_INSERTED"
+msgid "Drive %c: floppy image '%s' inserted"
+msgstr "Laufwerk %c: Disketten-Image '%s' eingelegt"
+
+#: src/gui/floppy_chooser.cpp:169
+#, c-format, no-wrap
+msgctxt "FLOPPY_INSERT_FAILED"
+msgid "Drive %c: could not insert floppy image: %s"
+msgstr "Laufwerk %c: Disketten-Image konnte nicht eingelegt werden: %s"

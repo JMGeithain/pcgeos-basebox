@@ -311,14 +311,16 @@ bool MOUNT::MountImageFat(MountParameters& params)
 	DriveManager::filesystem_images_t fat_images = {};
 
 	for (const auto& fat_path : params.paths) {
-		auto fat_image = std::make_shared<fatDrive>(fat_path.c_str(),
-		                                            params.sizes[0],
-		                                            params.sizes[1],
-		                                            params.sizes[2],
-		                                            params.sizes[3],
-		                                            params.mediaid,
-		                                            params.roflag);
-		if (fat_image->created_successfully) {
+		// Shared with the floppy chooser, so both create FAT image
+		// drives in exactly the same way.
+		auto fat_image = CreateFatImage(fat_path,
+		                                params.sizes[0],
+		                                params.sizes[1],
+		                                params.sizes[2],
+		                                params.sizes[3],
+		                                params.mediaid,
+		                                params.roflag);
+		if (fat_image) {
 			fat_images.push_back(fat_image);
 
 		} else {

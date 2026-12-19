@@ -32,6 +32,20 @@ bool filename_not_strict_8x3(const char *n);
 char *VFILE_Generate_8x3(const char *name, const unsigned int onpos);
 
 class imageDisk; // forward declare
+class fatDrive;  // forward declare
+
+// Creates a FAT drive from a disk image file. This is the single place
+// where MOUNT and the floppy chooser turn a host path into a drive, so
+// both get the same geometry handling and error checking. Returns
+// nullptr when the image cannot be opened or is not a FAT filesystem
+// we understand; the caller decides how to tell the user.
+std::shared_ptr<fatDrive> CreateFatImage(const std::string& path,
+                                         uint32_t bytes_per_sector,
+                                         uint32_t sectors_per_cylinder,
+                                         uint32_t heads,
+                                         uint32_t cylinders,
+                                         uint8_t media_id,
+                                         bool readonly);
 
 class DriveManager {
 public:
@@ -57,9 +71,25 @@ public:
 	static void CycleAllDisks(void);
 	static char *GetDrivePosition(int drive);
 
+	// Inserts a floppy image into drive A: (0) or B: (1) while the
+	// emulator is running, like putting a real disk into the drive.
+	// The image joins the drive's disk set, so Ctrl+F4 keeps cycling
+	// through it together with the disks that were already there.
+	// Nothing is changed when this returns false; `error` then holds
+	// a short English reason for the log and the user message.
+	static bool InsertFloppyImage(int drive,
+	                              const std::string& path,
+	                              bool readonly,
+	                              std::string& error);
+
 	static void Init();
 
 private:
+	// Makes the disk at `index` the drive's active disk. Shared by
+	// cycling (Ctrl+F4) and by inserting a chosen floppy image, so
+	// DOS, the BIOS disk list and GEOS all see the same change.
+	static void ActivateDisk(int drive, int index, bool notify);
+
 	static drive_infos_t drive_infos;
 };
 

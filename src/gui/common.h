@@ -25,6 +25,9 @@ void GFX_Quit();
 
 void GFX_LosingFocus();
 
+bool GFX_IsFullscreen();
+void GFX_SetFullscreen(const bool requested_fullscreen);
+
 void GFX_CenterMouse();
 
 void GFX_SetMouseHint(const MouseHint requested_hint_id);

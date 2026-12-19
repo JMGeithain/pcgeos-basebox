@@ -1169,6 +1169,7 @@ endif
 subdir('src/misc')
 subdir('src/libs/zmbv')
 subdir('src/libs/tal-chorus')
+subdir('src/libs/tinyfiledialogs')
 subdir('src/libs/glad')
 
 # A list of DOSBox's bundled 3rd party dependencies,
@@ -1185,6 +1186,7 @@ third_party_deps = [
     libloguru_dep,
     libwhereami_dep,
     libtalchorus_dep,
+    libtinyfiledialogs_dep,
 ]
 
 if conf_data.get('C_MANYMOUSE') != 0

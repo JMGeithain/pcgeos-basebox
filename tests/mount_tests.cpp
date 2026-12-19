@@ -2426,6 +2426,145 @@ TEST_F(MountDiskImageTest, FloppyImageRelativeToConfigFile)
 	EXPECT_EQ(drive->GetType(), DosDriveType::Fat);
 }
 
+// Inserting a chosen floppy image (Ctrl+Alt+F4 chooser core)
+// ---------------------------------------------------------------------
+
+TEST_F(MountDiskImageTest, InsertFloppyImageIntoEmptyDriveA)
+{
+	const auto image = test_file_path / "disk01.img";
+	write_floppy_image(image, "DISKONE");
+
+	std::string error;
+	ASSERT_TRUE(DriveManager::InsertFloppyImage(0, image.string(), false, error))
+	        << error;
+
+	const auto drive = std::dynamic_pointer_cast<fatDrive>(DriveAt('A'));
+	ASSERT_TRUE(drive);
+	EXPECT_FALSE(drive->IsReadOnly());
+	EXPECT_STREQ(drive->GetLabel(), "DISKONE");
+
+	// The BIOS view follows, like with a mounted floppy image
+	ASSERT_TRUE(BiosDiskAt('A'));
+	EXPECT_EQ(BiosDiskAt('A'), drive->loadedDisk);
+	EXPECT_FALSE(BiosDiskAt('A')->hardDrive);
+}
+
+TEST_F(MountDiskImageTest, InsertFloppyImageJoinsMountedSet)
+{
+	// Start from a mounted single disk, then insert the next one
+	// the way an installation asking for "disk 2" would need it.
+	const auto first  = test_file_path / "disk01.img";
+	const auto second = test_file_path / "disk02.img";
+	write_floppy_image(first, "DISKONE");
+	write_floppy_image(second, "DISKTWO");
+
+	ASSERT_TRUE(Mount("A " + P("disk01.img") + " -t floppy").has_value());
+	EXPECT_STREQ(DriveAt('A')->GetLabel(), "DISKONE");
+
+	std::string error;
+	ASSERT_TRUE(DriveManager::InsertFloppyImage(0, second.string(), false, error))
+	        << error;
+	EXPECT_STREQ(DriveAt('A')->GetLabel(), "DISKTWO");
+	EXPECT_EQ(DriveManager::GetFilesystemImages(0).size(), 2u);
+
+	// The set is preserved: Ctrl+F4 cycling returns to disk 1
+	DriveManager::CycleDisks(0, false);
+	EXPECT_STREQ(DriveAt('A')->GetLabel(), "DISKONE");
+	DriveManager::CycleDisks(0, false);
+	EXPECT_STREQ(DriveAt('A')->GetLabel(), "DISKTWO");
+}
+
+TEST_F(MountDiskImageTest, InsertSameFloppyImageTwiceReusesSetEntry)
+{
+	const auto first  = test_file_path / "disk01.img";
+	const auto second = test_file_path / "disk02.img";
+	write_floppy_image(first, "DISKONE");
+	write_floppy_image(second, "DISKTWO");
+
+	std::string error;
+	ASSERT_TRUE(DriveManager::InsertFloppyImage(0, first.string(), false, error))
+	        << error;
+	ASSERT_TRUE(DriveManager::InsertFloppyImage(0, second.string(), false, error))
+	        << error;
+	// Choosing disk 1 again puts the existing entry back in instead
+	// of opening the same file a second time
+	ASSERT_TRUE(DriveManager::InsertFloppyImage(0, first.string(), false, error))
+	        << error;
+
+	EXPECT_EQ(DriveManager::GetFilesystemImages(0).size(), 2u);
+	EXPECT_STREQ(DriveAt('A')->GetLabel(), "DISKONE");
+}
+
+TEST_F(MountDiskImageTest, InsertInvalidImageLeavesOldDiskInserted)
+{
+	const auto first = test_file_path / "disk01.img";
+	write_floppy_image(first, "DISKONE");
+	// A file that is no floppy image at all (wrong size)
+	write_file(test_file_path / "notadisk.img", 12345);
+
+	std::string error;
+	ASSERT_TRUE(DriveManager::InsertFloppyImage(0, first.string(), false, error))
+	        << error;
+	const auto before = DriveAt('A');
+
+	EXPECT_FALSE(DriveManager::InsertFloppyImage(
+	        0, (test_file_path / "notadisk.img").string(), false, error));
+	EXPECT_FALSE(error.empty());
+	EXPECT_EQ(DriveAt('A'), before);
+	EXPECT_STREQ(DriveAt('A')->GetLabel(), "DISKONE");
+	EXPECT_EQ(DriveManager::GetFilesystemImages(0).size(), 1u);
+
+	// A missing file is refused the same way
+	EXPECT_FALSE(DriveManager::InsertFloppyImage(
+	        0, (test_file_path / "missing.img").string(), false, error));
+	EXPECT_EQ(DriveAt('A'), before);
+}
+
+TEST_F(MountDiskImageTest, InsertFloppyImageReadOnly)
+{
+	const auto image = test_file_path / "disk01.img";
+	write_floppy_image(image, "DISKONE");
+
+	std::string error;
+	ASSERT_TRUE(DriveManager::InsertFloppyImage(0, image.string(), true, error))
+	        << error;
+	EXPECT_TRUE(DriveAt('A')->IsReadOnly());
+	EXPECT_STREQ(DriveAt('A')->GetLabel(), "DISKONE");
+}
+
+TEST_F(MountDiskImageTest, InsertFloppyImageRefusesOccupiedDrive)
+{
+	// A: is a mounted folder; inserting a disk must not destroy it
+	ASSERT_TRUE(Mount("A " + P("plain_dir") + " -t floppy").has_value());
+	const auto before = DriveAt('A');
+	ASSERT_TRUE(before);
+
+	const auto image = test_file_path / "disk01.img";
+	write_floppy_image(image, "DISKONE");
+
+	std::string error;
+	EXPECT_FALSE(DriveManager::InsertFloppyImage(0, image.string(), false, error));
+	EXPECT_FALSE(error.empty());
+	EXPECT_EQ(DriveAt('A'), before);
+}
+
+TEST_F(MountDiskImageTest, InsertFloppyImageRefusesOtherDriveAndBadDrive)
+{
+	const auto image = test_file_path / "disk01.img";
+	write_floppy_image(image, "DISKONE");
+
+	std::string error;
+	ASSERT_TRUE(DriveManager::InsertFloppyImage(0, image.string(), false, error))
+	        << error;
+
+	// The same image must not be open in B: at the same time
+	EXPECT_FALSE(DriveManager::InsertFloppyImage(1, image.string(), false, error));
+	EXPECT_FALSE(DriveAt('B'));
+
+	// Only A: and B: take floppy images
+	EXPECT_FALSE(DriveManager::InsertFloppyImage(2, image.string(), false, error));
+}
+
 // Overlays
 // ---------------------------------------------------------------------
 

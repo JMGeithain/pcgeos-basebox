@@ -1104,9 +1104,18 @@ static void focus_input()
 	SDL_SetWindowInputFocus(sdl.window);
 }
 
-static void toggle_fullscreen()
+// Switches between windowed and fullscreen mode without touching the
+// 'fullscreen' config setting. The floppy chooser uses this to leave
+// fullscreen while its host file dialog is open (the dialog would
+// otherwise stay hidden behind the fullscreen window) and to restore
+// the previous mode afterwards.
+void GFX_SetFullscreen(const bool requested_fullscreen)
 {
 	assert(sdl.renderer);
+
+	if (sdl.is_fullscreen == requested_fullscreen) {
+		return;
+	}
 
 	// Record the window's current canvas size if we're departing window-mode
 	if (!sdl.is_fullscreen) {
@@ -1120,12 +1129,17 @@ static void toggle_fullscreen()
 		enter_fullscreen();
 	}
 
-	set_section_property_value("sdl", "fullscreen", sdl.is_fullscreen ? "on" : "off");
-
 	focus_input();
 	setup_presentation_mode();
 
 	maybe_log_display_properties();
+}
+
+static void toggle_fullscreen()
+{
+	GFX_SetFullscreen(!sdl.is_fullscreen);
+
+	set_section_property_value("sdl", "fullscreen", sdl.is_fullscreen ? "on" : "off");
 }
 
 static void toggle_fullscreen_handler(bool pressed)

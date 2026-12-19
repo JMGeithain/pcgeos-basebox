@@ -1,5 +1,6 @@
 target_sources(libdosboxcommon PRIVATE
   clipboard.cpp
+  floppy_chooser.cpp
   mapper.cpp
   sdl_gui.cpp
   titlebar.cpp
@@ -17,5 +18,6 @@ target_sources(libdosboxcommon PRIVATE
 )
 
 target_link_libraries(libdosboxcommon PRIVATE
+  libtinyfiledialogs
   OpenGL::GL
   $<IF:$<BOOL:${C_OPENGL}>,libglad,>)

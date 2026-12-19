@@ -1,5 +1,6 @@
 libgui_sources = files(
     'clipboard.cpp',
+    'floppy_chooser.cpp',
     'mapper.cpp',
     'mapper.cpp',
     'sdl_gui.cpp',
@@ -25,6 +26,7 @@ libgui = static_library(
         libglad_dep,
         libiir_dep,
         libloguru_dep,
+        libtinyfiledialogs_dep,
         opengl_dep,
         sdl2_dep,
     ],

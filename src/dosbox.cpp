@@ -34,6 +34,7 @@
 #include "dos/programs.h"
 #include "fpu/fpu.h"
 #include "gui/common.h"
+#include "gui/floppy_chooser.h"
 #include "gui/mapper.h"
 #include "gui/render/render.h"
 #include "hardware/audio/gus.h"
@@ -1041,6 +1042,22 @@ static void add_dosbox_config_section(const ConfigPtr& conf)
 	        "  fast:     Extra-high density (ED) floppy speed (~120 kB/s)\n"
 	        "  medium:   High density (HD) floppy speed (~60 kB/s)\n"
 	        "  slow:     Double density (DD) floppy speed (~30 kB/s)");
+
+	auto ppath = section->AddPath("floppy_image_dir", WhenIdle, "");
+	ppath->SetHelp(
+	        "Folder on the host where the floppy image chooser (Ctrl+Alt+F4) starts\n"
+	        "looking for disk images to insert into drive A:. Point it at your disk\n"
+	        "image collection, e.g. 'C:\\Disketten' on Windows. After the first choice\n"
+	        "the chooser remembers the folder you picked from for the rest of the\n"
+	        "session (separately for drives A: and B:). Empty by default, which starts\n"
+	        "in the folder the host dialog last used.");
+
+	pbool = section->AddBool("floppy_image_readonly", WhenIdle, false);
+	pbool->SetHelp(
+	        "Insert floppy images chosen with Ctrl+Alt+F4 as read-only ('off' by\n"
+	        "default). Enable this to protect your original disk images: programs\n"
+	        "that try to write to the inserted disk then get a write error instead\n"
+	        "of silently changing the image file.");
 }
 
 void DOSBOX_InitModuleConfigsAndMessages()
@@ -1104,6 +1121,7 @@ void DOSBOX_InitModuleConfigsAndMessages()
 
 	// Needs to be initialised early before the config settings get applied
 	PROGRAMS_AddMessages();
+	FLOPPY_AddMessages();
 }
 
 #if C_GEOSHOST
