@@ -192,7 +192,7 @@ jobs:
           echo "*** dosbox transitive deps:"
           ldd build/release-linux/dosbox
 
-          ./scripts/packaging/create-package.sh \
+          bash ./scripts/packaging/create-package.sh \
               -p linux \
               build/release-linux \
               "dosbox-staging-linux-x86_64-$DOSBOX_VERSION_AND_HASH"
