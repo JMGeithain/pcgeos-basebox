@@ -180,7 +180,6 @@
  * so the GEOS driver can confirm it is talking to this host module.
  * ---------------------------------------------------------------- */
 const static char G_baseboxID[]  = "XOBESAB2";
-static uint8_t G_baseboxIDOffset = 1;
 
 static uint8_t G_commandOffset = 0;  /**< Next write position in commandBuffer
                                         (0–5) */
@@ -385,7 +384,6 @@ class AsyncSSLWrite : public AsyncOp {
 private:
 	struct TLSContext* m_ctx;
 	int m_socketHandle;
-	uint8_t m_Buffer[8192];
 	int m_written;
 
 public:
@@ -577,7 +575,7 @@ public:
 		return 0;
 	}
 	/** Return the command range bounds (range-based sub-APIs). */
-	virtual bool GetCommandRange(uint16_t& min, uint16_t& max) const
+	virtual bool GetCommandRange(uint16_t& /*min*/, uint16_t& /*max*/) const
 	{
 		return false;
 	}
@@ -1166,7 +1164,7 @@ static int InitOpThread(void* paramsPtr)
 	return 0;
 }
 
-uint16_t AsyncOp::Init(uint16_t* cmdRec)
+uint16_t AsyncOp::Init(uint16_t* /*cmdRec*/)
 {
 	// allocate ID
 	m_ID = G_nextAsyncID;
@@ -1266,7 +1264,8 @@ uint16_t AsyncSocketResolveAddr::PollStatus()
 		if (status == NET_SUCCESS) {
 			m_Result[0]    = HIF_OK;
 			long addr_host = NET_GetIP4Address(m_Addr);
-			LOG_INFO("GEOSHOST: Address resolved: %x", addr_host);
+			LOG_INFO("GEOSHOST: Address resolved: %x",
+			         static_cast<unsigned int>(addr_host));
 			m_Result[1] = ((addr_host >> 16) & 0xFF) |
 			              ((addr_host >> 16) & 0xFF00);
 			m_Result[2] = (addr_host & 0xFF) | (addr_host & 0xFF00);
@@ -1523,6 +1522,9 @@ uint16_t AsyncSSLConnect::PollStatus()
 			}
 		}
 	} break;
+	case IDLE:
+	case DONE:
+		break;
 	}
 
 	return 0;

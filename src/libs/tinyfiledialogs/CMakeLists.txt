@@ -3,6 +3,13 @@
 # from the host filesystem while the emulator keeps running.
 add_library(libtinyfiledialogs STATIC tinyfiledialogs.c)
 
+if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+  # Upstream casts FARPROC to a typed function pointer when looking up
+  # RtlGetVersion; harmless here, and the file is embedded unmodified.
+  target_compile_options(libtinyfiledialogs
+                         PRIVATE "-Wno-cast-function-type-mismatch")
+endif()
+
 target_include_directories(libtinyfiledialogs PUBLIC .)
 
 if(WIN32)
