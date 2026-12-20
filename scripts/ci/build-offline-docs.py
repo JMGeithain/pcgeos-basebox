@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# pylint: disable=invalid-name
 """Build offline MkDocs documentation with a network-independent fallback."""
 
 import os
@@ -7,6 +8,7 @@ import sys
 
 
 def main():
+    """Run the full offline build, then retry without fetching external assets."""
     if len(sys.argv) < 2:
         print(
             "Usage: build-offline-docs.py <mkdocs-command> [arguments...]",
