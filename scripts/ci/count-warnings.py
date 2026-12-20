@@ -70,7 +70,7 @@ USR_OR_SUBPROJECTS_PATTERN = re.compile(r"^/usr/.*|.*/subprojects/.*")
 # Third-party sources vendored in src/geos. Their upstream warnings are not
 # actionable in this repository; keep warnings from our own host code checked.
 THIRD_PARTY_WARNING_PATTERN = re.compile(
-    r"(?:^|[/\\])src[/\\]geos[/\\](?:libtomcrypt\\.h|tlse\\.[ch]|SDL3_net[/\\]SDL_net\\.c)$"
+    r"(?:^|[/\\])src[/\\]geos[/\\](?:libtomcrypt\.h|tlse\.[ch]|SDL3_net[/\\]SDL_net\.c)$"
 )
 
 
