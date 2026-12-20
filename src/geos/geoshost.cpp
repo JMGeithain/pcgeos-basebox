@@ -445,7 +445,7 @@ private:
 	uint16_t m_socketHandle;
 
 public:
-	AsyncSocketSend(AsyncOp* next) : AsyncOp(next) {}
+	AsyncSocketSend(AsyncOp* next) : AsyncOp(next), m_socketHandle(0) {}
 	~AsyncSocketSend() {}
 
 	uint16_t Init(uint16_t* cmdRec);
