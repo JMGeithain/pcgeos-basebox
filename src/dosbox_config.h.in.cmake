@@ -119,7 +119,10 @@
 #cmakedefine HAVE_FD_ZERO
 
 // Defined if function clock_gettime is available
+// SDL2 may already define this feature macro in SDL_config.h.
+#ifndef HAVE_CLOCK_GETTIME
 #cmakedefine HAVE_CLOCK_GETTIME
+#endif
 
 // Defined if function __builtin_available is available
 #cmakedefine HAVE_BUILTIN_AVAILABLE
