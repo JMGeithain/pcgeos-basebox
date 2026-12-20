@@ -297,7 +297,7 @@ public:
 	static constexpr size_t MaxWatchedDirs   = 32;
 	static constexpr size_t MaxCachedHeaders = 50000;
 	/** Longest a directory listing is reused without reading it again. */
-	static constexpr int ListingMaxAgeMs = 2000;
+	static constexpr int ListingMaxAgeMs = 0;
 
 	/** Number of host files opened to read a GEOS header (for tests). */
 	size_t header_reads() const { return header_reads_; }
