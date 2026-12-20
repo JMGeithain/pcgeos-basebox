@@ -1249,6 +1249,11 @@ Error Volume::update_header_field(Item& item, const size_t offset, const uint8_t
 	const fs::path target = item.is_dir ? item.host / DirNameFile : item.host;
 	// Write first: invalidate() re-reads the directory
 	const Error e = write_header(target, item.header);
+	if (e == OK) {
+		// The file may keep the same size and timestamp resolution on the
+		// host filesystem. Do not let a previous header survive our write.
+		header_cache_.erase(path_key(target));
+	}
 	invalidate(item.host.parent_path());
 	return e;
 }
