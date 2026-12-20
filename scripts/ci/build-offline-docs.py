@@ -25,7 +25,7 @@ def main():
         return 0
 
     print(
-        "\\nWARNING: The full offline documentation build failed, most likely "
+        "\nWARNING: The full offline documentation build failed, most likely "
         "because an external asset could not be downloaded. Retrying without "
         "external asset downloads. External assets in this fallback build will "
         "remain remote and therefore require an internet connection.",
