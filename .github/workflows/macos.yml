@@ -154,7 +154,7 @@ jobs:
       - name: Package
         run: |
           mv Resources ../
-          ./scripts/packaging/create-package.sh \
+          bash ./scripts/packaging/create-package.sh \
               -p macos \
               -v $DOSBOX_VERSION_AND_HASH \
               -f \
