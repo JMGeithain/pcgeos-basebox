@@ -82,7 +82,9 @@ plugins:
       enabled: !ENV [OFFLINE, false]
       plugins:
       - offline
-      - privacy
+      - privacy:
+          # A fallback build can skip external downloads when a remote host is unavailable.
+          assets_fetch: !ENV [OFFLINE_ASSETS_FETCH, true]
       - exclude:
           glob:
             - "index.md"
