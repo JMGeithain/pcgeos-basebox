@@ -287,7 +287,7 @@ public:
 		m_EventSent    = false;
 		m_RunOwnThread = true;
 	}
-	virtual ~AsyncOp() {};
+	virtual ~AsyncOp() {}
 
 	virtual uint16_t Init(uint16_t* cmdRec);
 	AsyncOp* GetNext()
@@ -303,11 +303,11 @@ public:
 	virtual uint16_t RunAsync()
 	{
 		return 0;
-	};
+	}
 	virtual uint16_t PollStatus()
 	{
 		return 0;
-	};
+	}
 	void HandleCompletion();
 };
 
@@ -321,8 +321,8 @@ public:
 	AsyncSocketResolveAddr(AsyncOp* next) : AsyncOp(next)
 	{
 		m_Addr = NULL;
-	};
-	~AsyncSocketResolveAddr() {};
+	}
+	~AsyncSocketResolveAddr() {}
 
 	uint16_t Init(uint16_t* cmdRec);
 	uint16_t RunAsync();
@@ -344,8 +344,8 @@ public:
 	{
 		m_Addr  = NULL;
 		m_State = IDLE;
-	};
-	~AsyncSocketConnect() {};
+	}
+	~AsyncSocketConnect() {}
 
 	uint16_t Init(uint16_t* cmdRec);
 	uint16_t RunAsync();
@@ -370,8 +370,8 @@ public:
 		m_State        = IDLE;
 		m_socketHandle = 0;
 		m_ctx          = NULL;
-	};
-	~AsyncSSLConnect() {};
+	}
+	~AsyncSSLConnect() {}
 
 	uint16_t Init(uint16_t* cmdRec);
 	uint16_t RunAsync();
@@ -391,8 +391,8 @@ public:
 	{
 		m_socketHandle = 0;
 		m_ctx          = NULL;
-	};
-	~AsyncSSLWrite() {};
+	}
+	~AsyncSSLWrite() {}
 
 	uint16_t Init(uint16_t* cmdRec);
 	uint16_t RunAsync();
@@ -418,7 +418,7 @@ public:
 		m_socketHandle = 0;
 		m_ctx          = NULL;
 	};
-	~AsyncSSLRead() {};
+	~AsyncSSLRead() {}
 
 	uint16_t Init(uint16_t* cmdRec);
 	uint16_t RunAsync();
@@ -431,7 +431,7 @@ private:
 	uint16_t m_socketHandle;
 
 public:
-	AsyncSocketSend(AsyncOp* next) : AsyncOp(next) {};
+	AsyncSocketSend(AsyncOp* next) : AsyncOp(next) {}
 	~AsyncSocketSend() {};
 
 	uint16_t Init(uint16_t* cmdRec);
@@ -1843,8 +1843,8 @@ void VideoSubAPI::HandleCommand(uint16_t cmd)
 		G_responseBuffer[2] = height;
 
 		if (SDL_GetDisplayDPI(displayIndex, &ddpi, &hdpi, &vdpi) == 0) {
-			G_responseBuffer[3] = hdpi;
-			G_responseBuffer[4] = vdpi;
+			G_responseBuffer[3] = static_cast<uint16_t>(hdpi);
+			G_responseBuffer[4] = static_cast<uint16_t>(vdpi);
 		} else {
 			G_responseBuffer[3] = 96;
 			G_responseBuffer[4] = 96;
