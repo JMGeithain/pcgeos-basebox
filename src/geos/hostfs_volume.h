@@ -196,7 +196,7 @@ struct ChangeEvent {
 
 /** Value of one extended attribute, in GEOS layout. */
 struct AttrValue {
-	std::vector<uint8_t> bytes;
+	std::vector<uint8_t> bytes = {};
 };
 
 class Volume {
