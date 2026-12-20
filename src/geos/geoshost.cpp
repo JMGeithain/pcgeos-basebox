@@ -417,7 +417,7 @@ public:
 	{
 		m_socketHandle = 0;
 		m_ctx          = NULL;
-	};
+	}
 	~AsyncSSLRead() {}
 
 	uint16_t Init(uint16_t* cmdRec);
@@ -432,7 +432,7 @@ private:
 
 public:
 	AsyncSocketSend(AsyncOp* next) : AsyncOp(next) {}
-	~AsyncSocketSend() {};
+	~AsyncSocketSend() {}
 
 	uint16_t Init(uint16_t* cmdRec);
 	uint16_t RunAsync();
