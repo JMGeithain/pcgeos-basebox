@@ -67,6 +67,12 @@ ANSI_COLOR_PATTERN = re.compile(r"\x1b\[[0-9;]*[mGKH]")
 # For recognizing warnings from usr/* or subprojects files
 USR_OR_SUBPROJECTS_PATTERN = re.compile(r"^/usr/.*|.*/subprojects/.*")
 
+# Third-party sources vendored in src/geos. Their upstream warnings are not
+# actionable in this repository; keep warnings from our own host code checked.
+THIRD_PARTY_WARNING_PATTERN = re.compile(
+    r"(?:^|[/\\])src[/\\]geos[/\\](?:libtomcrypt\\.h|tlse\\.[ch]|SDL3_net[/\\]SDL_net\\.c)$"
+)
+
 
 class warning_summaries:
     def __init__(self):
@@ -114,7 +120,7 @@ def count_warning(message_format, line_no, line, warnings):
 
     # Ignore out-of-scope warnings from system and subprojects.
     file = match.group(1)
-    if USR_OR_SUBPROJECTS_PATTERN.match(file):
+    if USR_OR_SUBPROJECTS_PATTERN.match(file) or THIRD_PARTY_WARNING_PATTERN.search(file):
         return 0
 
     # Some warnings (e.g. effc++) are reported multiple times, once
