@@ -586,7 +586,7 @@ uint16_t Item::file_type() const
  * ---------------------------------------------------------------- */
 
 struct Volume::Listing {
-	std::vector<Item> items;
+	std::vector<Item> items = {};
 	fs::file_time_type dir_mtime = {};
 	std::chrono::steady_clock::time_point built = {};
 };
@@ -601,7 +601,7 @@ struct Volume::Watch {
 	std::string rel = {};
 	fs::path dir    = {};
 	uint64_t used   = 0; // watch_clock_ at last use
-	std::unordered_map<std::string, Seen> entries; // by host name
+	std::unordered_map<std::string, Seen> entries = {}; // by host name
 };
 
 struct Volume::OpenFile {
@@ -619,7 +619,14 @@ struct Volume::OpenFile {
 Volume::Volume(fs::path root, std::string name, const uint32_t seed)
         : root_(std::move(root)),
           name_(std::move(name)),
-          seed_(seed)
+          seed_(seed),
+          listings_{},
+          dir_ids_{},
+          files_{},
+          enums_{},
+          header_cache_{},
+          watches_{},
+          changes_{}
 {
 	if (name_.size() > LongNameLength) {
 		name_.resize(LongNameLength);
