@@ -118,7 +118,10 @@
 #mesondefine C_SYSTEM_ZLIB_NG
 
 // Defined if function clock_gettime is available
+// SDL2 may already define this feature macro in SDL_config.h.
+#ifndef HAVE_CLOCK_GETTIME
 #mesondefine HAVE_CLOCK_GETTIME
+#endif
 
 // Defined if function __builtin_available is available
 #mesondefine HAVE_BUILTIN_AVAILABLE
