@@ -9,6 +9,14 @@
 #include <SDL.h>
 #include <tinyfiledialogs.h>
 
+// DOSBox's generated configuration header defines these feature-test
+// macros too. SDL has already consumed its own configuration above.
+#undef HAVE_MPROTECT
+#undef HAVE_PTHREAD_SETNAME_NP
+#undef HAVE_STDLIB_H
+#undef HAVE_STRINGS_H
+#undef HAVE_SYS_TYPES_H
+
 #include "audio/mixer.h"
 #include "config/setup.h"
 #include "dos/drives.h"
