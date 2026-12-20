@@ -280,13 +280,17 @@ protected:
 
 public:
 	AsyncOp(AsyncOp* next)
+	        : m_Next(next),
+	          m_ID(0),
+	          m_thread(NULL),
+	          m_EventSent(false),
+	          m_RunOwnThread(true),
+	          m_Result{}
 	{
-		m_Next         = next;
-		m_Result[0]    = HIF_PENDING;
-		m_thread       = NULL;
-		m_EventSent    = false;
-		m_RunOwnThread = true;
+		m_Result[0] = HIF_PENDING;
 	}
+	AsyncOp(const AsyncOp&) = delete;
+	AsyncOp& operator=(const AsyncOp&) = delete;
 	virtual ~AsyncOp() {}
 
 	virtual uint16_t Init(uint16_t* cmdRec);
@@ -318,10 +322,9 @@ private:
 	NET_Address* m_Addr;
 
 public:
-	AsyncSocketResolveAddr(AsyncOp* next) : AsyncOp(next)
-	{
-		m_Addr = NULL;
-	}
+	AsyncSocketResolveAddr(AsyncOp* next) : AsyncOp(next), m_Addr(NULL) {}
+	AsyncSocketResolveAddr(const AsyncSocketResolveAddr&) = delete;
+	AsyncSocketResolveAddr& operator=(const AsyncSocketResolveAddr&) = delete;
 	~AsyncSocketResolveAddr() {}
 
 	uint16_t Init(uint16_t* cmdRec);
@@ -340,11 +343,15 @@ private:
 	State m_State;
 
 public:
-	AsyncSocketConnect(AsyncOp* next) : AsyncOp(next)
-	{
-		m_Addr  = NULL;
-		m_State = IDLE;
-	}
+	AsyncSocketConnect(AsyncOp* next)
+	        : AsyncOp(next),
+	          m_socketHandle(0),
+	          m_Addr(NULL),
+	          m_Port(0),
+	          m_State(IDLE)
+	{}
+	AsyncSocketConnect(const AsyncSocketConnect&) = delete;
+	AsyncSocketConnect& operator=(const AsyncSocketConnect&) = delete;
 	~AsyncSocketConnect() {}
 
 	uint16_t Init(uint16_t* cmdRec);
@@ -365,12 +372,14 @@ private:
 	uint8_t m_Buffer[8192];
 
 public:
-	AsyncSSLConnect(AsyncOp* next) : AsyncOp(next)
-	{
-		m_State        = IDLE;
-		m_socketHandle = 0;
-		m_ctx          = NULL;
-	}
+	AsyncSSLConnect(AsyncOp* next)
+	        : AsyncOp(next),
+	          m_State(IDLE),
+	          m_ctx(NULL),
+	          m_socketHandle(0)
+	{}
+	AsyncSSLConnect(const AsyncSSLConnect&) = delete;
+	AsyncSSLConnect& operator=(const AsyncSSLConnect&) = delete;
 	~AsyncSSLConnect() {}
 
 	uint16_t Init(uint16_t* cmdRec);
@@ -387,11 +396,11 @@ private:
 	int m_written;
 
 public:
-	AsyncSSLWrite(AsyncOp* next) : AsyncOp(next)
-	{
-		m_socketHandle = 0;
-		m_ctx          = NULL;
-	}
+	AsyncSSLWrite(AsyncOp* next)
+	        : AsyncOp(next), m_ctx(NULL), m_socketHandle(0), m_written(0)
+	{}
+	AsyncSSLWrite(const AsyncSSLWrite&) = delete;
+	AsyncSSLWrite& operator=(const AsyncSSLWrite&) = delete;
 	~AsyncSSLWrite() {}
 
 	uint16_t Init(uint16_t* cmdRec);
@@ -413,11 +422,16 @@ private:
 	uint16_t m_BufferSize;    /**< Maximum bytes to read */
 
 public:
-	AsyncSSLRead(AsyncOp* next) : AsyncOp(next)
-	{
-		m_socketHandle = 0;
-		m_ctx          = NULL;
-	}
+	AsyncSSLRead(AsyncOp* next)
+	        : AsyncOp(next),
+	          m_ctx(NULL),
+	          m_socketHandle(0),
+	          m_BufferSegment(0),
+	          m_BufferOffset(0),
+	          m_BufferSize(0)
+	{}
+	AsyncSSLRead(const AsyncSSLRead&) = delete;
+	AsyncSSLRead& operator=(const AsyncSSLRead&) = delete;
 	~AsyncSSLRead() {}
 
 	uint16_t Init(uint16_t* cmdRec);
@@ -463,6 +477,9 @@ struct SocketState {
 
 	SocketState()
 	        : used(false),
+	          open(false),
+	          blocking(false),
+	          stream(NULL),
 	          recvBuf(NULL),
 	          recvBufUsed(0),
 	          receiveDone(false),
@@ -643,6 +660,8 @@ public:
 	          m_commands(commands),
 	          m_commandCount(count)
 	{}
+	MappedSubAPI(const MappedSubAPI&) = delete;
+	MappedSubAPI& operator=(const MappedSubAPI&) = delete;
 
 	uint8_t GetApiID() const override
 	{
@@ -1012,7 +1031,7 @@ uint16_t AsyncSocketSend::Init(uint16_t* cmdRec)
 	       cmdRec[3],
 	       m_socketHandle);
 
-	if (m_socketHandle < 0 || m_socketHandle >= MaxSockets) {
+	if (m_socketHandle >= MaxSockets) {
 		LOG_WARNING("GEOSHOST: SocketSend: invalid handle %d", m_socketHandle);
 		return HIF_FAILED;
 	} else {
