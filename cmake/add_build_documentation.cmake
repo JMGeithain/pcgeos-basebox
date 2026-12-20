@@ -223,8 +223,9 @@ function(add_build_documentation)
   # (fonts, scripts, images) and embed them into the output, producing fully
   # self-contained HTML documentation.
   #
-  # 'cmake -E env' is used to set the environment variable because it works
-  # identically on Linux, macOS, and Windows.
+  # A Python wrapper first attempts the complete offline build. If a remote
+  # asset host is temporarily unavailable, it retries with external asset
+  # downloads disabled so a transient network failure cannot fail the app build.
   #
   # 'WORKING_DIRECTORY' is set to the 'website/' directory so that mkdocs
   # plugins (privacy, offline) place their '.cache/' directory inside
@@ -242,8 +243,9 @@ function(add_build_documentation)
 
     DEPENDS "${MKDOCS_PIP_STAMP}"
             "${MKDOCS_CONFIG}"
+            "${CMAKE_SOURCE_DIR}/scripts/ci/build-offline-docs.py"
 
-    COMMAND "${CMAKE_COMMAND}" -E env "OFFLINE=true"
+    COMMAND "${PYTHON_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/ci/build-offline-docs.py"
             "${MKDOCS_EXE}" build
             --config-file "${MKDOCS_CONFIG}"
             --site-dir "${MKDOCS_OUTPUT_DIR}"
@@ -286,7 +288,7 @@ function(add_build_documentation)
   # independent targets.
 
   add_custom_target(rebuild_documentation
-    COMMAND "${CMAKE_COMMAND}" -E env "OFFLINE=true"
+    COMMAND "${PYTHON_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/ci/build-offline-docs.py"
             "${MKDOCS_EXE}" build
             --config-file "${MKDOCS_CONFIG}"
             --site-dir "${MKDOCS_OUTPUT_DIR}"
